@@ -1,0 +1,7 @@
+/target
+/.cargo/config.toml
+/web/node_modules
+/web/dist
+/build
+.DS_Store
+*.log

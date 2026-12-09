@@ -1,0 +1,19 @@
+[workspace]
+members = ["crates/coldsteel-core", "crates/coldsteel-server"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["ColdSteel Contributors"]
+repository = "https://github.com/macncrash/coldsteel"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+camlib = { git = "https://github.com/stevecad/camlib.git", rev = "713fc8cb4f4fbc2e754eeb17fb17f5865aacec4b" }
