@@ -198,6 +198,7 @@ lives in the stdio process. stdout carries only protocol messages; logs go to st
 | `run_dfm_check` | Issues, weights, weldments, YBC / LRA bend schedules |
 | `run_cam_gcode` | Nest plates and post camlib-verified G-code (laser, plasma, mill) |
 | `get_rfq_summary` | Vendor-neutral BOM and RFQ sheet |
+| `export_stevecad_project` | Generate parametric STEVEcad B-rep CAD + ANSI D engineering drawing scripts (`design` or `part`) |
 | `undo_change` / `redo_change` / `reset_design` | History |
 | `oshcut_review_optional` | Opt-in cloud review; requires `confirm_cloud_upload: true`. MCP clients only: the built-in chat model is never offered it and is refused if it calls it |
 
@@ -254,6 +255,7 @@ The model is as good as the model. Check what it did: every edit is listed and u
    | `frame.step` / `.stl` / `.obj` | 3D CAD (STEP AP214 opens in FreeCAD, Fusion, SolidWorks, Onshape) |
    | `flat_patterns.dxf` | Strict R12 flange and cover flat patterns (`OUTER`, `HOLES`, `ANNOT` layers + 1.000 in calibration bar) |
    | `cope_wraps.svg` | 1:1 printable tube-notching wrap templates |
+   | `stevecad/` | Parametric STEVEcad multi-component `Design` (analytic hollow B-rep tubes + solid bolted flanges + 3 ANSI D engineering drawings) |
    | `gcode/` | Your last released CAM program plus its safety readme, if you ran one |
    | `optional/oshcut_design.json` | OSH Cut shorthand, only for materials OSH Cut stocks |
 
@@ -264,7 +266,7 @@ The model is as good as the model. Check what it did: every edit is listed and u
    (QtPlasmaC and mill), Haas NGC and Centroid. Read the safety notice at the top first.
 
 Each format is also available on its own:
-`/api/export/{zip|otsf|bom.csv|rfq.md|dxf|wraps.svg|stl|obj|step|oshcut.json|gcode}`.
+`/api/export/{zip|otsf|bom.csv|rfq.md|dxf|wraps.svg|stl|obj|step|oshcut.json|gcode|steve.py|steve.zip}`.
 
 ### Optional OSH Cut adapter
 
@@ -284,8 +286,8 @@ for it. Use the open RFQ package for aluminum.
 ColdSteel is designed to sit cleanly alongside **[STEVEcad](https://stevecad.studio)** and pluggable fabrication vendors so you can **make locally or bid competitively across multiple shops**:
 
 1. **Local-first design & in-house CAM (available now):** Parametric tube frame + WebGPU viewport + local LLM / MCP editing + open RFQ bundle + native Rust `camlib` nesting and G-code for your own laser, plasma table, or 3-axis mill.
-2. **STEVEcad CAD drawing & B-rep bridge (next):** Export ColdSteel designs as parametric STEVEcad / CadQuery Python + `steve.drawing` engineering drawings (ISO/ANSI sheets with tolerances, GD&T, cut lists, hole tables, PDF/DXF/analytic B-rep STEP) and run CalculiX structural FEA — or register ColdSteel as a local **STEVE Connector** panel.
-3. **Competitive multi-vendor quoting (next):** Fan the same Open Tube & Sheet Frame (OTSF) RFQ package out to multiple quote channels side by side — local `camlib` self-fab cost estimate, OSH Cut, SendCutSend, RMFG, Noramark (verified U.S. fab shops), and independent local shops — comparing landed cost, lead time, and tolerance capability without vendor lock-in.
+2. **STEVEcad B-rep CAD & engineering drawing export (available now):** Export any ColdSteel design via `GET /api/export/steve.zip` (multi-component `Design`), `GET /api/export/steve.py` (single-file `Part`), the RFQ `.zip` (`stevecad/`), or the `export_stevecad_project` MCP tool. Emits analytic CadQuery/OpenCascade hollow swept tubes (tangent lines + circular bend arcs), solid bolted flanges, and `steve.drawing.Drawing` ANSI D sheets (`dual_units="mm"`, orthographic + isometric views, BOM, balloons, title blocks, tolerances, and YBC notes) for PDF/SVG/DXF drawings, analytic B-rep STEP, and CalculiX FEA.
+3. **Competitive multi-vendor quoting (next):** Fan the same Open Tube & Sheet Frame (OTSF) + STEVEcad drawing/STEP package out to multiple quote channels side by side — local `camlib` self-fab cost estimate, OSH Cut, SendCutSend, RMFG, Noramark (verified U.S. fab shops), and independent local shops — comparing landed cost, lead time, and tolerance capability without vendor lock-in.
 
 ## REST and WebSocket API
 

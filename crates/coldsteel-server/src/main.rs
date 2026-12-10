@@ -150,8 +150,10 @@ fn download(content_type: &'static str, filename: String, body: Vec<u8>) -> Resp
         .into_response()
 }
 
-pub const EXPORT_FORMATS: [&str; 11] =
-    ["zip", "otsf", "bom.csv", "rfq.md", "dxf", "wraps.svg", "stl", "obj", "step", "oshcut.json", "gcode"];
+pub const EXPORT_FORMATS: [&str; 13] = [
+    "zip", "otsf", "bom.csv", "rfq.md", "dxf", "wraps.svg", "stl", "obj", "step", "oshcut.json", "gcode",
+    "steve.py", "steve.zip",
+];
 
 async fn export(State(state): State<AppState>, Path(format): Path<String>) -> ApiResult {
     let (design, dfm, scene, cam) = {
@@ -185,6 +187,16 @@ async fn export(State(state): State<AppState>, Path(format): Path<String>) -> Ap
             "oshcut.json" => {
                 let doc = serde_json::to_string_pretty(&rfq::export_oshcut_json(&design)).unwrap_or_default();
                 text("application/json", format!("{base}_oshcut.json"), doc)
+            }
+            "steve.py" => text(
+                "text/x-python; charset=utf-8",
+                format!("{base}_stevecad.py"),
+                coldsteel_core::steve::export_steve_single_file(&design, &dfm),
+            ),
+            "steve.zip" => {
+                let bytes = coldsteel_core::steve::export_steve_project_zip(&design, &dfm)
+                    .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, format!("building the STEVEcad project zip failed: {e:#}")))?;
+                Ok(("application/zip", format!("{base}_stevecad_design.zip"), bytes))
             }
             "gcode" => {
                 let Some(cam) = cam else {

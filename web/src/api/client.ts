@@ -150,6 +150,8 @@ const EXPORT_FALLBACK_NAMES: Record<ExportFormat, string> = {
   step: "frame.step",
   "oshcut.json": "oshcut.json",
   gcode: "nest.nc",
+  "steve.py": "stevecad.py",
+  "steve.zip": "stevecad_design.zip",
 };
 
 /**

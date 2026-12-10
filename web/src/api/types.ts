@@ -238,7 +238,9 @@ export type ExportFormat =
   | "obj"
   | "step"
   | "oshcut.json"
-  | "gcode";
+  | "gcode"
+  | "steve.py"
+  | "steve.zip";
 
 export const EMPTY_OVERRIDES: DesignOverrides = {
   cockpit_half_width: null,

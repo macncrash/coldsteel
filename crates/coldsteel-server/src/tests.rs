@@ -417,8 +417,9 @@ async fn mcp_initialize_and_tools_list() {
         names,
         [
             "get_design_state", "update_frame_parameters", "add_custom_tube", "remove_tube", "restore_tube",
-            "list_tubes_and_flanges", "run_dfm_check", "run_cam_gcode", "get_rfq_summary", "undo_change",
-            "redo_change", "reset_design", "oshcut_review_optional",
+            "list_tubes_and_flanges", "run_dfm_check", "run_cam_gcode", "get_rfq_summary",
+            "export_stevecad_project", "undo_change", "redo_change", "reset_design",
+            "oshcut_review_optional",
         ]
     );
     for t in tools {

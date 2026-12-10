@@ -179,6 +179,14 @@ pub fn tool_definitions() -> Vec<Value> {
             no_args.clone(),
             &[],
         ),
+        tool(
+            "export_stevecad_project",
+            "Generate parametric STEVEcad (stevecad.studio) B-rep Python code + ASME/ANSI D engineering drawing scripts (multi-component Design files or single-file Part script) for analytic STEP, PDF/DXF drawings, and CalculiX FEA.",
+            json!({
+                "mode": {"type": "string", "enum": ["design", "part"], "default": "design", "description": "\"design\" returns multi-component files (params.py, frame_data.py, tube_builder.py, components/*.py, main.py); \"part\" returns one self-contained Python file."}
+            }),
+            &[],
+        ),
         tool("undo_change", "Step one change back in design history.", no_args.clone(), &[]),
         tool("redo_change", "Step one change forward in design history.", no_args.clone(), &[]),
         tool("reset_design", "Reset to the baseline Sloth-Kart 64x50 in 4130 frame (undoable).", no_args, &[]),
@@ -671,12 +679,45 @@ fn get_rfq_summary(state: &AppState) -> ToolOutcome {
         "rfq_markdown": &md[..cut],
         "rfq_markdown_truncated": truncated,
         "open_package_files": rfq::bundle_file_names(&design, has_gcode),
-        "exports": "GET /api/export/{zip|otsf|bom.csv|rfq.md|dxf|wraps.svg|stl|obj|step|oshcut.json|gcode}",
+        "exports": "GET /api/export/{zip|otsf|bom.csv|rfq.md|dxf|wraps.svg|stl|obj|step|oshcut.json|gcode|steve.py|steve.zip}",
         "note": "Open formats only; send the same package to any number of tube / sheet shops. No vendor account is required.",
     });
     ToolOutcome::ok(
         format!("{} BOM lines, {} lb, {:.1} ft of tube stock", dfm.bom_lines.len(), r3(dfm.total_weight_lb), dfm.total_stock_length_in / 12.0),
         data,
+    )
+}
+
+fn export_stevecad_project_tool(state: &AppState, args: &Value) -> ToolOutcome {
+    let mode = args.get("mode").and_then(Value::as_str).unwrap_or("design");
+    let (design, dfm) = {
+        let s = state.read();
+        (s.design.clone(), s.dfm.clone())
+    };
+    if mode == "part" {
+        let code = coldsteel_core::steve::export_steve_single_file(&design, &dfm);
+        let bytes = code.len();
+        return ToolOutcome::ok(
+            format!("generated single-file STEVEcad part + drawing ({bytes} bytes)"),
+            json!({
+                "mode": "part",
+                "design_name": format!("{} (STEVEcad)", design.name),
+                "filename": "main.py",
+                "code": code,
+                "export_url": "/api/export/steve.py",
+            }),
+        );
+    }
+    let proj = coldsteel_core::steve::export_steve_project(&design, &dfm);
+    let file_count = proj.files.len();
+    ToolOutcome::ok(
+        format!("generated STEVEcad Design project ({file_count} files + ANSI D drawings)"),
+        json!({
+            "mode": "design",
+            "design_name": proj.design_name,
+            "files": proj.files,
+            "export_url": "/api/export/steve.zip",
+        }),
     )
 }
 
@@ -722,6 +763,7 @@ pub async fn execute_tool(state: &AppState, caller: ToolCaller, name: &str, args
         "run_dfm_check" => Ok(run_dfm_check(state)),
         "run_cam_gcode" => run_cam_gcode(state, args).await,
         "get_rfq_summary" => Ok(get_rfq_summary(state)),
+        "export_stevecad_project" => Ok(export_stevecad_project_tool(state, args)),
         "undo_change" => state.undo().await.map(|_| after_mutation(state, "undid the last change".into())).map_err(state_err),
         "redo_change" => state.redo().await.map(|_| after_mutation(state, "redid the change".into())).map_err(state_err),
         "reset_design" => state
